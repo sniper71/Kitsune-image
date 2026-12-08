@@ -1,0 +1,105 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/sniper71/Kitsune/main/branding/logo-96.png" width="96" alt="">
+
+# Kitsune 1.9
+
+**Poste de travail OSINT cloisonné — machine virtuelle Debian 13 prête à importer**
+
+[![Version](https://img.shields.io/badge/version-1.9-c8102e)](CHANGELOG.md)
+[![Debian 13](https://img.shields.io/badge/Debian-13-a80030)](#configuration-requise)
+[![VirtualBox](https://img.shields.io/badge/VirtualBox-OVA-183a61)](#3-importer)
+[![Code source](https://img.shields.io/badge/code%20source-sniper71%2FKitsune-333)](https://github.com/sniper71/Kitsune)
+
+**[⬇️ Télécharger l'image](https://archive.org/details/kitsune-image)** · [Ce qu'elle contient](CONTENU.md) · [Nouveautés](CHANGELOG.md) · [Site et guide](https://sniper71.github.io/Kitsune/) · 🇬🇧 [English](README.en.md)
+
+</div>
+
+---
+
+**Kitsune** est un poste de travail pour l'**OSINT** (recherche en sources ouvertes). Chaque enquête y est **cloisonnée** : son propre navigateur isolé, sa persona, sa sortie VPN contrôlée, son journal et son registre de preuves. Des garde-fous empêchent les erreurs classiques ; des outils automatisés collectent, rangent, relient et produisent le rapport.
+
+| | |
+|---|---|
+| 🔒 **OPSEC** | VPN vérifié à chaque ouverture, kill-switch, empreinte du navigateur cohérente avec le pays de sortie, sortie Tor par enquête, personas avec alertes de cloisonnement, enquêtes chiffrées, bouton panique |
+| 🧾 **Preuves** | capture automatique des pages visitées, registre SHA-256 chaîné, horodatage certifié RFC 3161, rapports PDF signés, cotation des sources |
+| 🔎 **Recherche** | une cinquantaine d'outils intégrés, recherche universelle, pistes détectées, croisement entre enquêtes, texte des captures (OCR) |
+| 🧭 **Pivots** | date cachée dans les identifiants, historique Wayback, sites reliés par leurs identifiants publicitaires, domaines sosies, même photo de profil, auteurs des documents |
+| 🧠 **Analyse** | hypothèses concurrentes, note de synthèse avec niveau de confiance, portrait d'une cible, rapports en anglais, caviardés ou selon un gabarit |
+| 🎓 **Formation** | six exercices guidés sur des cibles fictives, hors ligne |
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/sniper71/Kitsune/main/docs/captures/accueil.jpg" width="49%" alt="Accueil">
+<img src="https://raw.githubusercontent.com/sniper71/Kitsune/main/docs/captures/graphe.jpg" width="49%" alt="Graphe des pistes">
+</p>
+
+Ce dépôt contient la description de l'image et ses **empreintes signées**. Le code source et la construction depuis une Debian sont dans [**sniper71/Kitsune**](https://github.com/sniper71/Kitsune).
+
+## Configuration requise
+
+| | Minimum | Conseillé |
+|---|---|---|
+| Logiciel | VirtualBox 7 (ou VMware, KVM après conversion) | VirtualBox 7 |
+| Mémoire donnée à la VM | 4 Go | 8 Go (IA locale, transcription) |
+| Disque | 40 Go libres | 60 Go |
+| Processeur | 2 cœurs, virtualisation activée dans le BIOS | 4 cœurs |
+| Réseau | un abonnement **VPN WireGuard** (Mullvad, Proton, IVPN…) | |
+
+## 1. Télécharger
+
+1. Téléchargez **`kitsune-1.9.ova`** (environ 4,4 Go) : **[archive.org/details/kitsune-image](https://archive.org/details/kitsune-image)** — lien direct : [kitsune-1.9.ova](https://archive.org/download/kitsune-image/kitsune-1.9.ova)
+   L'hébergeur propose souvent aussi un lien **torrent**, plus fiable pour un gros fichier.
+2. Dans la [dernière version](https://github.com/sniper71/Kitsune-image/releases/latest) de ce dépôt, téléchargez `SHA256SUMS`, et si présents `SHA256SUMS.asc` et `cle-publique-mainteneur.asc`.
+
+## 2. Vérifier (indispensable)
+
+Une image d'outil de sécurité se vérifie toujours avant usage :
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS          # doit afficher « kitsune-1.9.ova: OK »
+gpg --import cle-publique-mainteneur.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS            # « Bonne signature »
+```
+Sous Windows : `Get-FileHash kitsune-1.9.ova -Algorithm SHA256` et comparez avec la ligne de `SHA256SUMS`.
+Empreinte SHA-256 officielle de `kitsune-1.9.ova` : `9c2333485532900d1d41d3727ee31f05bd6298f9e15c844ba16d815b91f705c9`  
+Empreinte de la clé du mainteneur : **(image non signée : vérifiez au moins SHA256SUMS)** — vérifiez-la par un autre canal (site, échange direct).
+
+> L'image peut être hébergée ailleurs que sur GitHub, mais **ses empreintes ne sont publiées qu'ici** : si le fichier téléchargé ne correspond pas, ne l'utilisez pas.
+
+## 3. Importer
+
+VirtualBox : *Fichier → Importer un appareil virtuel*, choisissez l'OVA, cochez **« Générer de nouvelles adresses MAC »**, puis *Importer*.
+
+Avant de démarrer, dans la configuration de la VM :
+- *Général → Avancé* : presse-papiers partagé et glisser-déposer **désactivés** (déjà réglés dans l'image, vérifiez) ;
+- *Dossiers partagés* : **aucun** ;
+- *Système* : donnez-lui plus de mémoire si vous le pouvez.
+
+## 4. Premier démarrage
+
+| | |
+|---|---|
+| Compte | `osint` |
+| Mot de passe | `osint` — **l'assistant vous oblige à le changer** |
+| Phrase de passe du disque (demandée au démarrage) | `osint` — l'assistant propose de la changer : faites-le, elle est connue de tous |
+
+L'**assistant de configuration** s'ouvre tout seul et vous guide en 10 minutes : nouveau mot de passe, import de votre VPN WireGuard (fichier `.conf` de votre fournisseur), kill-switch, mise à jour, diagnostic d'anonymat, enquête de démonstration.
+Ensuite : icône **Kitsune** du bureau pour l'interface, **Guide Kitsune** pour le mode d'emploi, et le bouton **Formation** pour six exercices guidés.
+
+> Conseil : une fois l'assistant terminé, prenez un **instantané** de la VM (VirtualBox : *Machine → Prendre un instantané*). Restaurez-le entre deux enquêtes sensibles.
+
+## 5. Mettre à jour
+
+- **Outils** : chaque semaine automatiquement (seulement quand le VPN est actif), ou icône « Mettre à jour Kitsune ».
+- **Kitsune lui-même** : un bandeau de l'interface annonce chaque nouvelle version ; « Mettre à jour » l'installe depuis le dépôt source sans changer d'image (`sudo kitsune-maj kitsune` ; retour arrière : `sudo kitsune-maj retour`).
+- **Nouvelle image** : utile surtout pour repartir d'un système propre. Sauvegardez d'abord vos enquêtes (carte « Sauvegarde » de l'accueil), importez la nouvelle image, puis restaurez.
+
+## Sécurité et cadre
+
+- Kitsune **réduit** les erreurs, il ne rend pas anonyme à lui seul : votre fournisseur VPN voit votre trafic, une VM ne protège pas d'un ordinateur hôte compromis, une persona se grille par son propre comportement. Lisez la partie OPSEC du guide.
+- Faites un test de fuite (liens dans le tableau de bord du navigateur) avant la première vraie enquête.
+- Usage dans un **cadre légitime et légal** uniquement : informations publiques, sans intrusion ni interaction avec la cible, dans le respect du RGPD et de la vie privée. Les outils de reconnaissance faciale et les bases de données piratées ne sont volontairement pas inclus.
+
+## Problème ?
+
+Ouvrez un ticket sur le [dépôt source](https://github.com/sniper71/Kitsune/issues) en indiquant la version (`enquete version`) et, pour un souci réseau, le résultat de `enquete reseau`.
