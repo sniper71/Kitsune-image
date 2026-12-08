@@ -33,7 +33,72 @@
 <img src="https://raw.githubusercontent.com/sniper71/Kitsune/main/docs/captures/graphe.jpg" width="49%" alt="Graphe des pistes">
 </p>
 
+**Sommaire :** [Fonctionnement](#comment-ça-fonctionne) · [Configuration](#configuration-requise) · [Télécharger](#1-télécharger) · [Vérifier](#2-vérifier-indispensable) · [Importer](#3-importer) · [Premier démarrage](#4-premier-démarrage)
+
 Ce dépôt contient la description de l'image et ses **empreintes signées**. Le code source et la construction depuis une Debian sont dans [**sniper71/Kitsune**](https://github.com/sniper71/Kitsune).
+
+## Comment ça fonctionne
+
+### Le principe : une enquête = une boîte étanche
+
+Quand vous ouvrez une enquête, Kitsune met en place plusieurs couches autour d'elle :
+
+| Couche | Ce que fait Kitsune |
+|---|---|
+| **Machine** | tout se passe dans la VM, jamais sur votre ordinateur personnel ; disque chiffré |
+| **Réseau** | VPN obligatoire et vérifié, kill-switch (si le VPN tombe, plus rien ne sort), IPv6 coupé, DNS dans le tunnel ; sortie Tor possible par enquête |
+| **Navigateur** | un Firefox par enquête, enfermé dans son dossier, avec une empreinte cohérente avec le pays de sortie du VPN |
+| **Identité** | une persona (faux profil) par enquête, avec ses comptes ; alerte si vous la réutilisez ailleurs |
+| **Données** | un dossier par enquête, chiffré si vous le souhaitez, verrouillé à la fermeture |
+| **Outils** | les outils de recherche tournent dans un bac à sable, sans accès à vos autres enquêtes |
+
+Rien ne part en ligne sans le VPN, et le guide OPSEC intégré liste précisément ce que chaque fonction envoie (ou non) sur Internet.
+
+### Le déroulé d'une enquête
+
+```mermaid
+flowchart LR
+  A[Créer] --> B[Ouvrir] --> C[Collecter] --> D[Relier et analyser] --> E[Restituer] --> F[Fermer et archiver]
+```
+
+1. **Créer** — `enquete nouvelle NOM` lance un assistant : objectif, cadre légal, persona, pays de sortie, chiffrement. Des modèles existent (Trace Labs, entreprise, hameçonnage, image).
+2. **Ouvrir** — `enquete ouvrir NOM` vérifie le VPN, l'adresse IP visible et le kill-switch **avant** de lancer le navigateur isolé. Si quelque chose cloche, il refuse et explique pourquoi.
+3. **Collecter** — vous naviguez normalement : chaque page visitée est **capturée automatiquement** et versée aux preuves. Collez un pseudo, un e-mail, un numéro, un domaine ou une image dans la recherche universelle (`enquete analyser VALEUR`) : Kitsune reconnaît le type, lance les bons outils et range les résultats.
+4. **Relier et analyser** — les nouvelles pistes trouvées dans les pages et les résultats sont proposées automatiquement. Le graphe montre les liens, la chronologie se remplit, et des outils de pivot aident à aller plus loin : date cachée dans un identifiant, anciennes versions d'un site, sites reliés par leurs identifiants publicitaires, même photo de profil, auteurs des documents, domaines sosies, analyse des hypothèses concurrentes…
+5. **Restituer** — `enquete rapport --pdf --signer` produit un rapport complet (méthode, pistes cotées, preuves avec empreintes, chronologie, graphe), signé et horodaté. Aussi : note de synthèse d'une page avec niveau de confiance, portrait d'une cible, version en anglais, version caviardée pour une diffusion large, gabarits judiciaire, journalistique ou entreprise.
+6. **Fermer et archiver** — `enquete fermer` verse l'historique aux preuves et reverrouille le dossier. En fin d'enquête : archive chiffrée, transmission chiffrée à un collègue, durée de conservation suivie (RGPD).
+
+À tout moment, **Ctrl+Alt+P** (bouton panique) ferme les navigateurs d'enquête, verrouille les enquêtes chiffrées, vide le presse-papiers et verrouille l'écran.
+
+### Interface ou terminal, au choix
+
+Tout se fait depuis l'**interface graphique** (icône Kitsune sur le bureau) : tableau de bord, pistes, fiches cibles, preuves, chronologie, graphe, carte, hypothèses, rapports. Les mêmes fonctions existent en ligne de commande (`enquete aide`), pratique pour aller vite ou automatiser.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/sniper71/Kitsune/main/docs/captures/pistes.jpg" width="49%" alt="Pistes">
+<img src="https://raw.githubusercontent.com/sniper71/Kitsune/main/docs/captures/chrono.jpg" width="49%" alt="Chronologie">
+</p>
+
+### Essayer en cinq minutes
+
+Après le premier démarrage, sans VPN ni cible réelle :
+
+```bash
+enquete demo                 # crée une enquête d'exemple complète, à explorer dans l'interface
+enquete formation            # six exercices guidés sur des cibles fictives, hors ligne
+enquete autotest --hors-ligne   # vérifie que le poste et ses outils fonctionnent
+```
+
+### Pour qui ?
+
+Analystes, journalistes, chercheurs, enquêteurs d'entreprise, participants aux CTF Trace Labs, formateurs et étudiants en OSINT — toute personne qui fait de la recherche en sources ouvertes et veut **ne pas se faire repérer, ne rien perdre et pouvoir prouver** ce qu'elle a trouvé.
+
+### Ce que Kitsune ne fait pas
+
+- Il ne rend pas anonyme par magie : un mauvais comportement (se connecter à son compte personnel, réutiliser une persona) annule les protections. La checklist OPSEC (`enquete checklist`) est là pour ça.
+- Il ne fournit pas de VPN : il vous faut un abonnement compatible WireGuard.
+- La VM ne protège pas votre ordinateur hôte s'il est lui-même compromis.
+- Il n'autorise rien : vous restez responsable du cadre légal de vos recherches.
 
 ## Configuration requise
 
